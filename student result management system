@@ -1,0 +1,112 @@
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+using namespace std;
+
+class Student {
+public:
+    int roll;
+    string name;
+    int marks[5];
+
+    void input() {
+        cout << "\nEnter Roll No: ";
+        cin >> roll;
+        cin.ignore();
+        cout << "Enter Name: ";
+        getline(cin, name);
+
+        cout << "Enter marks of 5 subjects:\n";
+        for (int i = 0; i < 5; i++) {
+            cout << "Subject " << i + 1 << ": ";
+            cin >> marks[i];
+        }
+    }
+
+    int total() {
+        int sum = 0;
+        for (int i = 0; i < 5; i++) sum += marks[i];
+        return sum;
+    }
+
+    float percentage() {
+        return total() / 5.0;
+    }
+
+    char grade() {
+        float p = percentage();
+        if (p >= 90) return 'A';
+        else if (p >= 75) return 'B';
+        else if (p >= 60) return 'C';
+        else if (p >= 40) return 'D';
+        else return 'F';
+    }
+
+    void display() {
+        cout << left << setw(10) << roll 
+             << setw(20) << name 
+             << setw(10) << total()
+             << setw(12) << percentage()
+             << setw(5) << grade() << endl;
+    }
+};
+
+void saveToFile(Student s) {
+    ofstream file("results.txt", ios::app);
+    file << s.roll << "," << s.name << "," << s.total() << "," 
+         << s.percentage() << "," << s.grade() << endl;
+    file.close();
+}
+
+void searchRoll(int r) {
+    ifstream file("results.txt");
+    string line;
+    bool found = false;
+
+    while (getline(file, line)) {
+        if (line.rfind(to_string(r) + ",", 0) == 0) {
+            cout << "\nRecord Found: " << line << endl;
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) cout << "\nNo record found for Roll No " << r << endl;
+}
+
+int main() {
+    Student s;
+    int choice;
+
+    do {
+        cout << "\n===== Student Result Management =====";
+        cout << "\n1. Add Student Result";
+        cout << "\n2. Display Result";
+        cout << "\n3. Search by Roll Number";
+        cout << "\n4. Exit";
+        cout << "\nEnter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            s.input();
+            saveToFile(s);
+            cout << "\nRecord Saved!\n";
+            break;
+
+        case 2:
+            cout << "\nRoll No   Name                Total     Percent    Grade\n";
+            s.display();
+            break;
+
+        case 3:
+            int r;
+            cout << "Enter Roll No to Search: ";
+            cin >> r;
+            searchRoll(r);
+            break;
+        }
+    } while (choice != 4);
+
+    return 0;
+}
